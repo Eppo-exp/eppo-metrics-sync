@@ -55,6 +55,7 @@ class EppoMetricsSync:
             dbt_model_prefix=None,
             sync_prefix=None,
             allow_upgrades=False,
+            is_certified=True,
             poll_interval=None,
             poll_timeout=None
     ):
@@ -66,6 +67,7 @@ class EppoMetricsSync:
         self.dbt_model_prefix = dbt_model_prefix
         self.sync_prefix = sync_prefix
         self.allow_upgrades = allow_upgrades
+        self.is_certified = is_certified
         self.poll_interval = _resolve_poll_setting(
             poll_interval, 'EPPO_SYNC_POLL_INTERVAL', DEFAULT_POLL_INTERVAL
         )
@@ -186,9 +188,15 @@ class EppoMetricsSync:
         Kick off an asynchronous sync and return the initial sync status
         """
 
-        url = ASYNC_API_ENDPOINT
+        query_params = []
         if self.allow_upgrades:
-            url += '?allow_upgrades=true'
+            query_params.append('allow_upgrades=true')
+        if not self.is_certified:
+            query_params.append('is_certified=false')
+
+        url = ASYNC_API_ENDPOINT
+        if query_params:
+            url += '?' + '&'.join(query_params)
 
         response = requests.post(url, json=payload, headers=headers)
 
