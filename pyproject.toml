@@ -12,6 +12,9 @@ dependencies = [
     "PyYAML",
     "jsonschema",
     "requests",
+    # Direct floors: requests accepts releases of these with known advisories.
+    "certifi>=2026.10.18",
+    "urllib3>=2.8.0; python_version >= '3.10'",
 ]
 
 [tool.setuptools]
